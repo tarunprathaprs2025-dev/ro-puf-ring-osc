@@ -6,18 +6,20 @@ One ring oscillator for an RO-PUF (Ring Oscillator Physical Unclonable Function)
 
 ## Design
 
-- 1 AND gate for enable control
-- 5 NOT gates in a loop
-- 5 inverting stages in total, so the loop oscillates when enabled
+- 5 inverting stages in total: 1 NAND gate + 4 NOT gates
+- The NAND gate is the enable control and also acts as the first inverter
+- An odd number of inverters is required for oscillation
 
-| enable | Behaviour |
-| --- | --- |
-| 0 | `n0 = 0`, oscillation stopped |
-| 1 | `n0 = ro_out`, oscillation starts |
+| enable | NAND output | Result |
+| --- | --- | --- |
+| 0 | Always 1 | Loop broken, oscillator stopped |
+| 1 | NOT of feedback | Behaves like a NOT gate, oscillator runs |
+
+Both oscillators must start and stop at exactly the same time so the counter comparison is fair, which is why a plain loop of 5 NOT gates is not used: it cannot be stopped.
 
 ## Notes
 
-- `/* synthesis keep */` is used so Quartus does not optimise away the NOT gates.
+- `/* synthesis keep */` is used so Quartus does not optimise away the gates.
 - The oscillator needs real gate delay, so it oscillates on FPGA hardware, not in zero-delay simulation.
 
 ## File
